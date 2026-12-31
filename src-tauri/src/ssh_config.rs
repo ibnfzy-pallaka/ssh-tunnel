@@ -696,12 +696,13 @@ fn resolve_include_pattern(base_dir: &Path, pattern: &str) -> Vec<PathBuf> {
 }
 
 fn expand_tilde_path(pattern: &str) -> PathBuf {
+    let home_dir = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"));
     if pattern == "~" {
-        if let Some(home) = std::env::var_os("HOME") {
+        if let Some(home) = home_dir {
             return PathBuf::from(home);
         }
     } else if let Some(rest) = pattern.strip_prefix("~/")
-        && let Some(home) = std::env::var_os("HOME")
+        && let Some(home) = home_dir
     {
         return PathBuf::from(home).join(rest);
     }

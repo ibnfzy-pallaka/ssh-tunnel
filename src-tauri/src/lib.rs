@@ -40,8 +40,11 @@ pub struct DashboardPayload {
 }
 
 fn default_ssh_dir() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-    PathBuf::from(home).join(".ssh")
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    home.join(".ssh")
 }
 
 fn build_dashboard_payload(state: &AppState) -> Result<DashboardPayload, String> {

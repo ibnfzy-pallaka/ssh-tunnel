@@ -83,22 +83,37 @@ fn set_launch_at_login_at(
 /// Returns `true` if the macOS LaunchAgent plist exists at
 /// `~/Library/LaunchAgents/com.pallakadev.ssh-tunnel.plist`.
 pub fn is_launch_at_login_enabled() -> bool {
-    launch_agent_plist_path()
-        .map(|path| is_launch_at_login_enabled_at(&path))
-        .unwrap_or(false)
+    #[cfg(target_os = "macos")]
+    {
+        launch_agent_plist_path()
+            .map(|path| is_launch_at_login_enabled_at(&path))
+            .unwrap_or(false)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
 }
 
 /// Enables or disables launch-at-login by creating or removing the macOS
 /// LaunchAgent plist file.
 pub fn set_launch_at_login(enabled: bool) -> Result<bool, String> {
-    let plist_path = launch_agent_plist_path()?;
-    if !enabled {
-        return set_launch_at_login_at(&plist_path, Path::new(""), false);
-    }
+    #[cfg(target_os = "macos")]
+    {
+        let plist_path = launch_agent_plist_path()?;
+        if !enabled {
+            return set_launch_at_login_at(&plist_path, Path::new(""), false);
+        }
 
-    let exe_path =
-        env::current_exe().map_err(|err| format!("Failed to resolve current executable: {err}"))?;
-    set_launch_at_login_at(&plist_path, &exe_path, true)
+        let exe_path = env::current_exe()
+            .map_err(|err| format!("Failed to resolve current executable: {err}"))?;
+        set_launch_at_login_at(&plist_path, &exe_path, true)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = enabled;
+        Err("Launch at login is currently supported on macOS only".to_string())
+    }
 }
 
 #[cfg(test)]
