@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:app": "./scripts/build.sh",
+    "build:universal": "./scripts/build.sh --universal",
     "preview": "vite preview",
     "tauri": "tauri"
   },
